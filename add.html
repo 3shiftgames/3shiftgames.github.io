@@ -5,16 +5,20 @@
   <title>Add your game!!</title>
 </head>
 <body>
-  <input type="text" placeholder="Enter your code here...">
+  <input type="text" id="game-title" placeholder="Game Title (e.g., Phase 8)">
+  <br><br>
+  <input type="text" id="game-input" placeholder="Enter Cocrea embed code or 19-digit ID...">
   <hr> OR...
   <label for="single-file">Select a file:</label>
   <input type="file" id="single-file" accept=".sb3,.pmp,.dino,.snail,.json">
 
-  <div>Code: <span id="publish-code">---</span></div>
+  <div style="margin: 15px 0;">Code: <strong id="publish-code">---</strong></div>
   <button id="publish-btn" type="button">Publish</button>
-  <a href="index.html">publish</a>
+  <a href="index.html">publish the proj</a>
 
   <script>
+    const STORAGE_KEY = 'triple_shifted_custom_embeds';
+
     function generateRandomCode(length = 8) {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*_-+=?~';
       let result = '';
@@ -25,9 +29,29 @@
     }
 
     document.getElementById('publish-btn').addEventListener('click', () => {
+      const rawInput = document.getElementById('game-input').value.trim();
+      const titleInput = document.getElementById('game-title').value.trim();
+      const fileInput = document.getElementById('single-file').files[0];
+
+      const idMatch = rawInput.match(/\d{17,21}/);
+      if (!idMatch && !fileInput) {
+        alert('Please enter a valid Cocrea ID/embed code or select a project file!');
+        return;
+      }
+
       const code = '3SHIFT-' + generateRandomCode(8);
       document.getElementById('publish-code').textContent = code;
-      console.warn('Published Code:', code);
+
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      saved.push({
+        id: idMatch ? idMatch[0] : 'FILE-' + Date.now(),
+        title: titleInput || (fileInput ? fileInput.name : 'Sprunke: Triple Shifted (Custom)'),
+        publishCode: code,
+        isFile: !idMatch && !!fileInput
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      alert('Published! Your code is ' + code + '. Click "publish" to see it on index.html.');
     });
   </script>
 </body>
