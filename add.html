@@ -10,6 +10,29 @@
    <label for="single-file">Select a file:</label>
        <input type="file" id="single-file" accept=".sb3,.pmp,.dino,.snail,.json">
 
-  <box>Code: <script></script></box>
+  <box>Code: <script>function generateRandomCode(length = 8) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*_-+=?~';
+  let result = '';
+  for (let i = 0; i < length; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
+
+document.getElementById('publish-btn').addEventListener('click', () => {
+  const code = '3SHIFT-' + generateRandomCode(8);
+  
+  const output = document.getElementById('publish-code');
+  if (output) {
+    if ('value' in output) {
+      output.value = code;
+    } else {
+      output.textContent = code;
+    }
+  }
+  
+  console.log('Published Code:', code);
+});
+</script></box>
  </body>
 </html>
