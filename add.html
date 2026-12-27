@@ -1,39 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
- <head>
-   <meta charset="UTF-8">
-   <title>Add your game!!</title>
- </head>
- <body>
-   <input type="text" placeholder="Enter your code here...">
+<head>
+  <meta charset="UTF-8">
+  <title>Add your game!!</title>
+</head>
+<body>
+  <input type="text" placeholder="Enter your code here...">
   <hr> OR...
-   <label for="single-file">Select a file:</label>
-       <input type="file" id="single-file" accept=".sb3,.pmp,.dino,.snail,.json">
+  <label for="single-file">Select a file:</label>
+  <input type="file" id="single-file" accept=".sb3,.pmp,.dino,.snail,.json">
 
-  <box>Code: <script>function generateRandomCode(length = 8) {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*_-+=?~';
-  let result = '';
-  for (let i = 0; i < length; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return result;
-}
+  <div>Code: <span id="publish-code">---</span></div>
+  <button id="publish-btn" type="button">Publish</button>
+  <a href="index.html">publish</a>
 
-document.getElementById('publish-btn').addEventListener('click', () => {
-  const code = '3SHIFT-' + generateRandomCode(8);
-  
-  const output = document.getElementById('publish-code');
-  if (output) {
-    if ('value' in output) {
-      output.value = code;
-    } else {
-      output.textContent = code;
+  <script>
+    function generateRandomCode(length = 8) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*_-+=?~';
+      let result = '';
+      for (let i = 0; i < length; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return result;
     }
-  }
-  
-  console.warn('Published Code:', code);
-});
-</script></box>
-  <a href="index.html">Publish</a>
- </body>
+
+    document.getElementById('publish-btn').addEventListener('click', () => {
+      const code = '3SHIFT-' + generateRandomCode(8);
+      document.getElementById('publish-code').textContent = code;
+      console.warn('Published Code:', code);
+    });
+  </script>
+</body>
 </html>
