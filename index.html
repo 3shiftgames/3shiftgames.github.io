@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sprunke: Triple Shifted Playable Hub</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #0d0f14;
+      color: #f0f4f8;
+      padding: 30px 20px;
+    }
+
+    .container {
+      max-width: 1450px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 2.3rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ff3e6c, #ff8a00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #9aa5b1;
+      font-size: 0.95rem;
+    }
+
+    .importer-box {
+      background: #181c25;
+      border: 1px solid #2b3240;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 30px;
+    }
+
+    .importer-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .importer-top input {
+      flex: 1;
+      min-width: 240px;
+      background: #0d0f14;
+      border: 1px solid #2b3240;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .importer-top input:focus {
+      outline: none;
+      border-color: #ff3e6c;
+    }
+
+    .importer-top button {
+      background: linear-gradient(90deg, #ff3e6c, #ff8a00);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .embed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap: 28px;
+    }
+
+    .game-card {
+      background: #181c25;
+      border: 1px solid #2b3240;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: #ff3e6c;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: #1f2430;
+      border-bottom: 1px solid #2b3240;
+    }
+
+    .card-header h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .badge {
+      background: #ff3e6c;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .badge.custom {
+      background: #ff8a00;
+      color: #0d0f14;
+    }
+
+    .iframe-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 62%;
+      background: #000;
+    }
+
+    .iframe-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .card-footer {
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: #9aa5b1;
+    }
+
+    .provider-tag {
+      color: #ff8a00;
+      font-weight: 600;
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .share-btn {
+      background: #1f2430;
+      border: 1px solid #ff8a00;
+      color: #ff8a00;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .share-btn:hover {
+      background: #ff8a00;
+      color: #0d0f14;
+    }
+
+    .remove-btn {
+      background: transparent;
+      border: 1px solid #3b4252;
+      color: #9aa5b1;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .remove-btn:hover {
+      color: #ff3e6c;
+      border-color: #ff3e6c;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #181c25;
+      border: 1px solid #2b3240;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 640px;
+      padding: 22px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.15rem;
+      color: #fff;
+    }
+
+    .breadcrumb {
+      color: #ff8a00;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .close-modal {
+      background: transparent;
+      border: none;
+      color: #9aa5b1;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .snippet-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      background: #0d0f14;
+      border: 1px solid #2b3240;
+      color: #9aa5b1;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #ff3e6c;
+      border-color: #ff3e6c;
+      color: #fff;
+    }
+
+    .snippet-desc {
+      font-size: 0.85rem;
+      color: #9aa5b1;
+      margin-bottom: 10px;
+    }
+
+    .snippet-area {
+      width: 100%;
+      height: 150px;
+      background: #0d0f14;
+      border: 1px solid #2b3240;
+      border-radius: 8px;
+      color: #7ee787;
+      font-family: monospace;
+      font-size: 0.82rem;
+      padding: 12px;
+      resize: none;
+      margin-bottom: 14px;
+    }
+
+    .copy-btn {
+      width: 100%;
+      background: linear-gradient(90deg, #ff3e6c, #ff8a00);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 520px) {
+      .embed-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Sprunke: Triple Shifted</h1>
+      <p>Playable Triple-Shifted (SHIFT3D) Embed Hub</p>
+    </header>
+
+    <section class="importer-box">
+      <div class="importer-top">
+        <input type="text" id="custom-title" placeholder="Game Title (e.g., Triple Shifted Phase 5)">
+        <input type="text" id="embed-input" placeholder="Paste Cocrea embed code or 19-digit ID here...">
+        <button id="add-btn">+ Add Playable Game</button>
+      </div>
+    </section>
+
+    <main class="embed-grid" id="game-grid"></main>
+  </div>
+
+  <div class="modal-overlay" id="snippet-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="breadcrumb">Share → Embeds → Snippets</div>
+          <h3 id="modal-game-title">Embed Snippet</h3>
+        </div>
+        <button class="close-modal" id="close-modal-btn">×</button>
+      </div>
+
+      <div class="snippet-tabs">
+        <button class="tab-btn active" id="tab-styled">Styled Playable Card</button>
+        <button class="tab-btn" id="tab-raw">Direct Cocrea Player</button>
+      </div>
+
+      <p class="snippet-desc" id="snippet-desc"></p>
+      <textarea class="snippet-area" id="snippet-code" readonly></textarea>
+      <button class="copy-btn" id="copy-btn">Copy Embed Snippet</button>
+    </div>
+  </div>
+
+  <script>
+    const cocreaHost = 'https://cocrea' + '.world';
+const siteHost = 'https://3shiftgames' + '.github.io';
+const STORAGE_KEY = 'triple_shifted_custom_embeds';
+
+const defaultGames = [
+  { id: '2137000295741362177', title: 'Sprunke: Triple Shifted (Phase 7)', badge: 'Phase 7', isCustom: false },
+  { id: '2022305190514888705', title: 'Sprunke: Triple Shifted (Phase 4)', badge: 'Phase 4', isCustom: false }
+];
+
+let activeEmbedId = '';
+let activeEmbedTitle = '';
+
+function buildCardElement(game) {
+  const article = document.createElement('article');
+  article.className = 'game-card';
+
+  const header = document.createElement('div');
+  header.className = 'card-header';
+
+  const h2 = document.createElement('h2');
+  h2.textContent = game.title;
+
+  const badge = document.createElement('span');
+  badge.className = game.isCustom ? 'badge custom' : 'badge';
+  badge.textContent = game.badge || 'Custom';
+
+  header.appendChild(h2);
+  header.appendChild(badge);
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'iframe-wrapper';
+
+  const frame = document.createElement('iframe');
+  frame.src = cocreaHost + '/embed/' + game.id + '?type=player&showCreator=true&showOperating=true';
+  frame.title = game.title;
+  frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  frame.allowFullscreen = true;
+
+  wrapper.appendChild(frame);
+
+  const footer = document.createElement('div');
+  footer.className = 'card-footer';
+
+  const provider = document.createElement('span');
+  provider.className = 'provider-tag';
+  provider.textContent = 'Card provided by 3shiftgames.github.io';
+
+  const actions = document.createElement('div');
+  actions.className = 'footer-actions';
+
+  const shareBtn = document.createElement('button');
+  shareBtn.className = 'share-btn';
+  shareBtn.textContent = 'Share → Embeds';
+  shareBtn.onclick = () => openShareModal(game.id, game.title);
+  actions.appendChild(shareBtn);
+
+  if (game.isCustom) {
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'remove-btn';
+    removeBtn.textContent = 'Remove';
+    removeBtn.onclick = () => {
+      article.remove();
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved.filter(item => item.id !== game.id)));
+    };
+    actions.appendChild(removeBtn);
+  }
+
+  footer.appendChild(provider);
+  footer.appendChild(actions);
+
+  article.appendChild(header);
+  article.appendChild(wrapper);
+  article.appendChild(footer);
+
+  return article;
+}
+
+function renderAll() {
+  const grid = document.getElementById('game-grid');
+  grid.innerHTML = '';
+  defaultGames.forEach(g => grid.appendChild(buildCardElement(g)));
+
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  saved.forEach(g => grid.appendChild(buildCardElement({ ...g, badge: 'Custom', isCustom: true })));
+}
+
+document.getElementById('add-btn').onclick = () => {
+  const rawInput = document.getElementById('embed-input').value.trim();
+  const titleInput = document.getElementById('custom-title').value.trim();
+  const match = rawInput.match(/\d{17,21}/);
+
+  if (!match) {
+    alert('Could not find a Cocrea embed ID. Paste a Cocrea embed code or 19-digit ID.');
+    return;
+  }
+
+  const newGame = {
+    id: match[0],
+    title: titleInput || 'Sprunke: Triple Shifted (Custom)',
+    badge: 'Custom',
+    isCustom: true
+  };
+
+  document.getElementById('game-grid').appendChild(buildCardElement(newGame));
+
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  saved.push({ id: newGame.id, title: newGame.title });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+
+  document.getElementById('embed-input').value = '';
+  document.getElementById('custom-title').value = '';
+};
+
+function openShareModal(embedId, title) {
+  activeEmbedId = embedId;
+  activeEmbedTitle = title;
+  document.getElementById('modal-game-title').textContent = title;
+  document.getElementById('snippet-modal').classList.add('open');
+  switchSnippetTab('styled');
+}
+
+function switchSnippetTab(tab) {
+  document.getElementById('tab-styled').classList.toggle('active', tab === 'styled');
+  document.getElementById('tab-raw').classList.toggle('active', tab === 'raw');
+
+  const descEl = document.getElementById('snippet-desc');
+  const codeEl = document.getElementById('snippet-code');
+  const playerUrl = cocreaHost + '/embed/' + activeEmbedId + '?type=player&showCreator=true&showOperating=true';
+
+  const openTag = '<' + 'iframe';
+  const closeTag = '</' + 'iframe>';
+
+  if (tab === 'styled') {
+    descEl.textContent = 'Self-contained HTML snippet with the playable Cocrea game and the "Card provided by 3shiftgames.github.io" footer:';
+    codeEl.value =
+      '<div style="max-width:720px;background:#181c25;border:1px solid #2b3240;border-radius:14px;overflow:hidden;font-family:sans-serif;color:#fff;">\n' +
+      '  <div style="padding:12px 16px;background:#1f2430;border-bottom:1px solid #2b3240;font-weight:600;font-size:16px;">' + activeEmbedTitle + '</div>\n' +
+      '  <div style="position:relative;width:100%;padding-top:62%;background:#000;">\n' +
+      '    ' + openTag + ' src="' + playerUrl + '" title="' + activeEmbedTitle + '" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen>' + closeTag + '\n' +
+      '  </div>\n' +
+      '  <div style="padding:10px 16px;font-size:13px;color:#ff8a00;font-weight:600;">Card provided by <a href="' + siteHost + '" target="_blank" rel="noopener" style="color:#ff8a00;text-decoration:underline;">3shiftgames.github.io</a></div>\n' +
+      '</div>';
+  } else {
+    descEl.textContent = 'Direct Cocrea player snippet without the outer card wrapper:';
+    codeEl.value = openTag + ' src="' + playerUrl + '" title="' + activeEmbedTitle + '" width="800" height="450" style="border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen>' + closeTag;
+  }
+}
+
+document.getElementById('tab-styled').onclick = () => switchSnippetTab('styled');
+document.getElementById('tab-raw').onclick = () => switchSnippetTab('raw');
+document.getElementById('close-modal-btn').onclick = () => document.getElementById('snippet-modal').classList.remove('open');
+document.getElementById('snippet-modal').onclick = (e) => {
+  if (e.target.id === 'snippet-modal') document.getElementById('snippet-modal').classList.remove('open');
+};
+
+document.getElementById('copy-btn').onclick = () => {
+  const codeEl = document.getElementById('snippet-code');
+  codeEl.select();
+  navigator.clipboard.writeText(codeEl.value);
+  const btn = document.getElementById('copy-btn');
+  btn.textContent = 'Copied to Clipboard!';
+  setTimeout(() => { btn.textContent = 'Copy Embed Snippet'; }, 1800);
+};
+
+renderAll();
+
+  </script>
+</body>
+</html>
