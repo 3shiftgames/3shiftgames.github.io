@@ -1,0 +1,39 @@
+<svg xmlns="http://w3.org" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="shift3d-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff3e6c" />
+      <stop offset="100%" stop-color="#ff8a00" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Dark Badge Background -->
+  <rect x="4" y="4" width="112" height="112" rx="26" fill="#181c25" stroke="#2b3240" stroke-width="4" />
+
+  <!-- Bold Geometric Number 3 (shifted up slightly to make room) -->
+  <path d="M 41 22 
+           H 79 
+           L 61 40 
+           C 73 41, 81 49, 81 59 
+           C 81 71, 70 78, 56 78 
+           C 46 78, 39 73, 36 66 
+           L 47 61 
+           C 49 65, 52 68, 56 68 
+           C 63 68, 67 64, 67 58 
+           C 67 52, 62 49, 53 49 
+           H 48 
+           V 41 
+           L 62 32 
+           H 41 
+           Z" 
+        fill="url(#shift3d-grad)" />
+
+  <!-- Small "-SHIFTED" Text Underneath -->
+  <text x="60" y="98" 
+        text-anchor="middle" 
+        fill="#f0f4f8" 
+        font-family="'Segoe UI', Arial, sans-serif" 
+        font-size="11.5" 
+        font-weight="800" 
+        letter-spacing="2.2">-SHIFTED</text>
+</svg>
+
