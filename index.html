@@ -523,6 +523,81 @@ document.getElementById('copy-btn').onclick = () => {
 };
 
 renderAll();
+function buildCardElement(game) {
+  const article = document.createElement('article');
+  article.className = 'game-card';
+
+  const header = document.createElement('div');
+  header.className = 'card-header';
+
+  const h2 = document.createElement('h2');
+  h2.textContent = game.title;
+
+  const badge = document.createElement('span');
+  badge.className = game.isCustom ? 'badge custom' : 'badge';
+  badge.textContent = game.publishCode ? game.publishCode : (game.badge || 'Custom');
+
+  header.appendChild(h2);
+  header.appendChild(badge);
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'iframe-wrapper';
+
+  if (game.isFile) {
+    const notice = document.createElement('div');
+    notice.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa5b1;padding:20px;text-align:center;';
+    notice.textContent = 'Uploaded project file: ' + game.title + ' (Code: ' + game.publishCode + ')';
+    wrapper.appendChild(notice);
+  } else {
+    const frame = document.createElement('iframe');
+    frame.src = cocreaHost + '/embed/' + game.id + '?type=player&showCreator=true&showOperating=true';
+    frame.title = game.title;
+    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    frame.allowFullscreen = true;
+    wrapper.appendChild(frame);
+  }
+
+  const footer = document.createElement('div');
+  footer.className = 'card-footer';
+
+  const provider = document.createElement('span');
+  provider.className = 'provider-tag';
+  provider.textContent = game.publishCode 
+    ? 'Code: ' + game.publishCode 
+    : 'Card provided by 3shiftgames.github.io';
+
+  const actions = document.createElement('div');
+  actions.className = 'footer-actions';
+
+  if (!game.isFile) {
+    const shareBtn = document.createElement('button');
+    shareBtn.className = 'share-btn';
+    shareBtn.textContent = 'Share → Embeds';
+    shareBtn.onclick = () => openShareModal(game.id, game.title);
+    actions.appendChild(shareBtn);
+  }
+
+  if (game.isCustom) {
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'remove-btn';
+    removeBtn.textContent = 'Remove';
+    removeBtn.onclick = () => {
+      article.remove();
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved.filter(item => item.id !== game.id)));
+    };
+    actions.appendChild(removeBtn);
+  }
+
+  footer.appendChild(provider);
+  footer.appendChild(actions);
+
+  article.appendChild(header);
+  article.appendChild(wrapper);
+  article.appendChild(footer);
+
+  return article;
+}
 
   </script>
 </body>
